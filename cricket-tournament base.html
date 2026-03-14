@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Tournament Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pitch: #2D5016;
+    --pitch-light: #3A6B1C;
+    --pitch-fade: #4A8525;
+    --gold: #D4A017;
+    --gold-light: #F5C842;
+    --gold-fade: rgba(212,160,23,0.12);
+    --cream: #FDF6E3;
+    --cream2: #F5EDD0;
+    --dark: #0F1A0A;
+    --dark2: #1A2B12;
+    --dark3: #243818;
+    --text: #1A1A12;
+    --text2: #4A4A38;
+    --text3: #7A7A60;
+    --red: #C0392B;
+    --red-l: #FDECEA;
+    --blue: #1A5FA5;
+    --blue-l: #E6F0FB;
+    --green: #1D8A50;
+    --green-l: #E3F5EC;
+    --amber: #B5770A;
+    --amber-l: #FEF3D7;
+    --border: rgba(42,70,20,0.15);
+    --border2: rgba(42,70,20,0.25);
+    --shadow: 0 2px 16px rgba(15,26,10,0.08);
+    --shadow-lg: 0 8px 40px rgba(15,26,10,0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F0EAD6;
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 50% -10%, rgba(45,80,22,0.15) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(42,70,20,0.04) 39px, rgba(42,70,20,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(42,70,20,0.04) 39px, rgba(42,70,20,0.04) 40px);
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--dark);
+    background-image: linear-gradient(135deg, var(--dark) 0%, var(--dark2) 50%, var(--pitch) 100%);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--gold-light);
+    letter-spacing: 0.04em;
+    padding: 16px 24px 16px 0;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .logo-icon { font-size: 20px; }
+  .nav {
+    display: flex;
+    gap: 0;
+    flex: 1;
+    padding-left: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    background: none;
+    border: none;
+    padding: 20px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: rgba(255,255,255,0.8); }
+  .nav-btn.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+  .nav-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold);
+    color: var(--dark);
+    font-size: 10px;
+    font-weight: 700;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  /* MAIN */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* PAGE TITLE */
+  .page-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--pitch);
+    letter-spacing: 0.03em;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .page-title span { font-size: 18px; }
+
+  /* CARDS */
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--pitch);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-dark {
+    background: var(--dark2);
+    border-color: rgba(255,255,255,0.08);
+    color: #fff;
+  }
+
+  /* FORMS */
+  .form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 120px; }
+  label.lbl {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  input[type=text], input[type=number], select, textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 9px 12px;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--text);
+    outline: none;
+    transition: all 0.15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--pitch-fade);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(74,133,37,0.1);
+  }
+  select { cursor: pointer; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--pitch); color: #fff; border-color: var(--pitch); }
+  .btn-primary:hover { background: var(--pitch-light); border-color: var(--pitch-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,80,22,0.3); }
+  .btn-gold { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+  .btn-gold:hover { background: var(--gold-light); border-color: var(--gold-light); transform: translateY(-1px); }
+  .btn-danger { background: var(--red-l); color: var(--red); border-color: #f5c0bb; }
+  .btn-danger:hover { background: #fbd5d2; }
+  .btn-amber { background: var(--amber-l); color: var(--amber); border-color: #f5d580; }
+  .btn-amber:hover { background: #fde9a5; }
+  .btn-ghost { background: transparent; color: var(--text2); border-color: var(--border2); }
+  .btn-ghost:hover { background: var(--cream); }
+  .btn-sm { padding: 5px 12px; font-size: 11px; }
+  .btn-lg { padding: 12px 28px; font-size: 15px; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .badge-green { background: var(--green-l); color: var(--green); }
+  .badge-red { background: var(--red-l); color: var(--red); }
+  .badge-blue { background: var(--blue-l); color: var(--blue); }
+  .badge-amber { background: var(--amber-l); color: var(--amber); }
+  .badge-gray { background: #F0F0EC; color: var(--text3); }
+  .badge-gold { background: var(--gold-fade); color: var(--amber); border: 1px solid rgba(212,160,23,0.3); }
+
+  /* ALERTS */
+  .alert {
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    border-left: 3px solid;
+  }
+  .alert-green { background: var(--green-l); color: var(--green); border-color: var(--green); }
+  .alert-amber { background: var(--amber-l); color: var(--amber); border-color: var(--amber); }
+  .alert-red { background: var(--red-l); color: var(--red); border-color: var(--red); }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--pitch);
+  }
+  .stat-card.gold::before { background: var(--gold); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.blue::before { background: var(--blue); }
+  .stat-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--pitch);
+    line-height: 1;
+  }
+  .stat-num.gold { color: var(--gold); }
+  .stat-num.red { color: var(--red); }
+  .stat-num.blue { color: var(--blue); }
+  .stat-lbl { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--dark); }
+  thead th {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    padding: 10px 14px;
+    text-align: left;
+  }
+  tbody tr { background: #fff; transition: background 0.1s; }
+  tbody tr:nth-child(even) { background: var(--cream); }
+  tbody tr:hover { background: #EEF5E4; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* SEPARATOR */
+  .sep { height: 1px; background: var(--border); margin: 16px 0; }
+  .empty { text-align: center; padding: 30px; color: var(--text3); font-size: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  /* ===================== AUCTION ===================== */
+  .auction-hero {
+    background: var(--dark);
+    background-image: linear-gradient(135deg, var(--dark) 0%, var(--dark2) 60%, #1E3A0F 100%);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 16px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .auction-hero::before {
+    content: '🏏';
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px;
+    opacity: 0.07;
+  }
+  .auction-sub { font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .auction-player-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 38px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .auction-player-meta { font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 20px; }
+  .auction-bid-row { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .bid-block { display: flex; flex-direction: column; gap: 2px; }
+  .bid-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .bid-value.base { font-size: 28px; color: rgba(255,255,255,0.4); }
+  .bid-meta { font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; }
+  .bid-leader { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(255,255,255,0.07); border-radius: 8px; font-size: 13px; }
+
+  .bidder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .bidder-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .bidder-card:hover { border-color: var(--pitch); background: #EEF5E4; transform: translateY(-2px); box-shadow: 0 4px 14px rgba(45,80,22,0.15); }
+  .bidder-card.winning { border: 2px solid var(--gold); background: var(--gold-fade); transform: translateY(-2px); box-shadow: 0 4px 14px rgba(212,160,23,0.25); }
+  .bidder-card.no-budget { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+  .bidder-team { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 15px; color: var(--pitch); margin-bottom: 2px; }
+  .bidder-budget { font-size: 12px; color: var(--text3); }
+  .bidder-count { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .inc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .inc-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border: 1.5px solid var(--border2);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.12s;
+    color: var(--text2);
+  }
+  .inc-btn:hover, .inc-btn.active { background: var(--pitch); color: #fff; border-color: var(--pitch); }
+
+  .auction-log {
+    background: var(--dark);
+    border-radius: 10px;
+    padding: 12px;
+    max-height: 160px;
+    overflow-y: auto;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    font-family: 'DM Sans', sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+  }
+  .log-entry { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .log-entry:last-child { border-bottom: none; }
+  .log-sold { color: var(--gold-light); }
+  .log-unsold { color: #E08080; }
+
+  @keyframes bidPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  .pulsing { animation: bidPulse 0.7s ease-in-out infinite; }
+
+  /* ===================== LIVE SCORING ===================== */
+  .scoreboard {
+    background: var(--dark);
+    background-image: linear-gradient(160deg, var(--dark) 0%, var(--dark2) 50%, var(--pitch) 100%);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    color: #fff;
+    box-shadow: var(--shadow-lg);
+  }
+  .match-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .innings-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; margin-bottom: 16px; }
+  .team-score-block { }
+  .team-score-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .big-score {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 52px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+  .big-score .wkt { font-size: 28px; color: rgba(255,255,255,0.5); }
+  .big-score .ovs { font-size: 18px; color: rgba(255,255,255,0.4); margin-left: 8px; }
+  .vs-divider {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.2);
+    text-align: center;
+  }
+  .crr-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+  .crr-item { display: flex; flex-direction: column; gap: 2px; }
+  .crr-val { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--gold-light); }
+  .crr-lbl { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .live-dot {
+    width: 8px; height: 8px;
+    background: #2ECC71;
+    border-radius: 50%;
+    display: inline-block;
+    animation: livePulse 1.4s infinite;
+  }
+  @keyframes livePulse { 0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,0.6)} 50%{box-shadow:0 0 0 6px rgba(46,204,113,0)} }
+
+  .scorer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media(max-width:600px) { .scorer-grid { grid-template-columns: 1fr; } }
+
+  .run-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .run-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.13s;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .run-btn:hover { background: var(--pitch); color: #fff; border-color: var(--pitch); transform: scale(1.05); }
+  .run-btn.four { background: var(--blue-l); color: var(--blue); border-color: #93c0f0; }
+  .run-btn.four:hover { background: var(--blue); color: #fff; }
+  .run-btn.six { background: var(--gold-fade); color: var(--amber); border-color: rgba(212,160,23,0.4); }
+  .run-btn.six:hover { background: var(--gold); color: var(--dark); }
+  .run-btn.wicket { background: var(--red-l); color: var(--red); border-color: #f5bcb8; }
+  .run-btn.wicket:hover { background: var(--red); color: #fff; }
+  .run-btn.wide, .run-btn.nb { background: #F0F0EC; color: var(--text3); border-color: #ddd; font-size: 12px; }
+  .run-btn.wide:hover, .run-btn.nb:hover { background: var(--amber-l); color: var(--amber); border-color: #f5d580; }
+
+  .this-over {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--cream);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .this-over-lbl { color: var(--text3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+  .ball-dot {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 1.5px solid var(--border2);
+    color: var(--text);
+  }
+  .ball-dot.b4 { background: var(--blue-l); color: var(--blue); border-color: #93c0f0; }
+  .ball-dot.b6 { background: var(--gold-fade); color: var(--amber); border-color: rgba(212,160,23,0.4); }
+  .ball-dot.bW { background: var(--red-l); color: var(--red); border-color: #f5bcb8; }
+  .ball-dot.bX { background: #F0F0EC; color: var(--text3); font-size: 11px; }
+
+  .batters-table { font-size: 13px; width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+  .batters-table th { text-align: left; padding: 6px 8px; color: var(--text3); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .batters-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  .batters-table tr:last-child td { border-bottom: none; }
+  .on-strike { font-weight: 600; }
+  .on-strike::after { content: ' *'; color: var(--pitch); }
+
+  /* MATCH SETUP */
+  .match-setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:600px) { .match-setup-grid { grid-template-columns: 1fr; } }
+
+  /* TEAM COLOR */
+  .color-swatch { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+
+  /* RESPONSIVE */
+  @media(max-width:600px) {
+    .main { padding: 16px 12px; }
+    .auction-player-name { font-size: 28px; }
+    .big-score { font-size: 38px; }
+    .innings-grid { grid-template-columns: 1fr; text-align: center; }
+    .vs-divider { display: none; }
+  }
+
+  /* DASHBOARD team row */
+  .team-budget-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .team-budget-row:last-child { border-bottom: none; }
+  .budget-bar-wrap { flex: 1; background: #F0EAD6; border-radius: 4px; height: 6px; overflow: hidden; min-width: 60px; }
+  .budget-bar { height: 100%; border-radius: 4px; transition: width 0.4s; }
+
+  /* PLAYER LIST */
+  .player-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .player-item:last-child { border-bottom: none; }
+  .player-name { font-weight: 500; font-size: 14px; }
+  .player-detail { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  .queue-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--cream);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    gap: 10px;
+    border: 1px solid var(--border);
+  }
+  .queue-num { font-family: 'Rajdhani', sans-serif; font-weight: 700; color: var(--text3); font-size: 14px; min-width: 20px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+    background: none;
+    border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--pitch); }
+  .tab-btn.active { color: var(--pitch); border-bottom-color: var(--pitch); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* match selector */
+  .match-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border2);
+    background: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.12s;
+    margin: 3px;
+  }
+  .match-chip:hover, .match-chip.active { background: var(--pitch); color: #fff; border-color: var(--pitch); }
+
+  /* over history */
+  .over-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .over-row:last-child { border-bottom: none; }
+  .over-num { font-family: 'Rajdhani', sans-serif; font-weight: 600; color: var(--text3); min-width: 36px; }
+
+  /* EDIT PLAYER MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,20,6,0.55);
+    backdrop-filter: blur(3px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.18s ease;
+  }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    position: relative;
+    animation: modalIn 0.2s cubic-bezier(0.34,1.4,0.64,1);
+  }
+  @keyframes modalIn { from { opacity:0; transform:scale(0.92) translateY(10px); } to { opacity:1; transform:none; } }
+  .modal-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--pitch);
+    letter-spacing: 0.04em;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: var(--cream);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text3);
+    transition: all 0.15s;
+  }
+  .modal-close:hover { background: var(--red-l); color: var(--red); border-color: #f5c0bb; }
+  .modal-footer { display: flex; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); justify-content: flex-end; }
+  .edit-status-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .status-chip {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border2);
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.13s;
+    color: var(--text3);
+  }
+  .status-chip.active-available { background: var(--amber-l); color: var(--amber); border-color: #f5d580; }
+  .status-chip.active-sold { background: var(--green-l); color: var(--green); border-color: #8dd9b8; }
+  .status-chip.active-unsold { background: var(--red-l); color: var(--red); border-color: #f5bcb8; }
+  .change-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--gold-fade);
+    color: var(--amber);
+    border: 1px solid rgba(212,160,23,0.3);
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo"><span class="logo-icon">🏏</span> CricManager</div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="showScreen('dashboard',this)">Dashboard</button>
+      <button class="nav-btn" onclick="showScreen('players',this)">Players <span class="nav-badge" id="nb-players">0</span></button>
+      <button class="nav-btn" onclick="showScreen('teams',this)">Teams <span class="nav-badge" id="nb-teams">0</span></button>
+      <button class="nav-btn" onclick="showScreen('auction',this)">Auction</button>
+      <button class="nav-btn" onclick="showScreen('scoring',this)">Live Score</button>
+      <button class="nav-btn" onclick="showScreen('results',this)">Results</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ============ DASHBOARD ============ -->
+  <div id="screen-dashboard" class="screen active">
+    <div class="page-title"><span>📊</span> Tournament Dashboard</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="stat-players">0</div><div class="stat-lbl">Players in Pool</div></div>
+      <div class="stat-card gold"><div class="stat-num gold" id="stat-teams">0</div><div class="stat-lbl">Teams</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-sold">0</div><div class="stat-lbl">Players Sold</div></div>
+      <div class="stat-card red"><div class="stat-num red" id="stat-matches">0</div><div class="stat-lbl">Matches Played</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title">Team Budgets</div><div id="dash-budgets"><div class="empty">No teams yet</div></div></div>
+      <div class="card"><div class="card-title">Recent Activity</div><div id="dash-activity"><div class="empty">No activity yet</div></div></div>
+    </div>
+    <div class="card"><div class="card-title">Match Results</div><div id="dash-matches"><div class="empty">No matches recorded yet</div></div></div>
+  </div>
+
+  <!-- ============ PLAYERS ============ -->
+  <div id="screen-players" class="screen">
+    <div class="page-title"><span>🧑‍🤝‍🧑</span> Players Pool</div>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">Add Player</div>
+          <div class="form-group"><label class="lbl">Player Name</label><input type="text" id="p-name" placeholder="e.g. Rohit Sharma"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="lbl">Role</label>
+              <select id="p-role">
+                <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicket-Keeper</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="lbl">Base Price (₹)</label><input type="number" id="p-base" placeholder="10000" min="0"></div>
+          </div>
+          <button class="btn btn-primary" onclick="addPlayer()">+ Add Player</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Quick Import</div>
+          <p style="font-size:13px;color:var(--text3);margin-bottom:10px">Paste player names (one per line) to bulk add as Batsmen at base price ₹10,000</p>
+          <textarea id="bulk-import" rows="4" placeholder="Virat Kohli&#10;Rohit Sharma&#10;Jasprit Bumrah"></textarea>
+          <button class="btn btn-amber" style="margin-top:8px" onclick="bulkImport()">Import Players</button>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding-bottom:4px">
+          <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Pool (<span id="pool-count">0</span>)</span>
+            <div style="display:flex;gap:6px">
+              <select id="filter-role" onchange="renderPlayers()" style="width:auto;padding:5px 8px;font-size:12px">
+                <option value="">All Roles</option>
+                <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicket-Keeper</option>
+              </select>
+              <select id="filter-status" onchange="renderPlayers()" style="width:auto;padding:5px 8px;font-size:12px">
+                <option value="">All Status</option>
+                <option value="available">Available</option>
+                <option value="sold">Sold</option>
+                <option value="unsold">Unsold</option>
+              </select>
+            </div>
+          </div>
+          <div id="players-list"><div class="empty">No players added yet</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TEAMS ============ -->
+  <div id="screen-teams" class="screen">
+    <div class="page-title"><span>🏆</span> Teams</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Register Team</div>
+        <div class="form-group"><label class="lbl">Team Name</label><input type="text" id="t-name" placeholder="e.g. Faridabad Warriors"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="lbl">Auction Budget (₹)</label><input type="number" id="t-budget" placeholder="500000" min="0"></div>
+          <div class="form-group"><label class="lbl">Team Color</label>
+            <select id="t-color">
+              <option value="#C0392B">🔴 Red</option><option value="#185FA5">🔵 Blue</option>
+              <option value="#2D5016">🟢 Dark Green</option><option value="#B5770A">🟡 Amber</option>
+              <option value="#6C3483">🟣 Purple</option><option value="#D4527E">🩷 Pink</option>
+              <option value="#0A7E6E">🩵 Teal</option><option value="#555">⚫ Charcoal</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addTeam()">+ Register Team</button>
+      </div>
+      <div class="card" style="padding-bottom:4px">
+        <div class="card-title">Registered Teams</div>
+        <div id="teams-list"><div class="empty">No teams yet</div></div>
+      </div>
+    </div>
+    <div id="team-squads"></div>
+  </div>
+
+  <!-- ============ AUCTION ============ -->
+  <div id="screen-auction" class="screen">
+    <div class="page-title"><span>🔨</span> Live Auction</div>
+    <div id="auction-content"></div>
+  </div>
+
+  <!-- ============ LIVE SCORING ============ -->
+  <div id="screen-scoring" class="screen">
+    <div class="page-title"><span>📡</span> Live Scoring</div>
+    <div id="scoring-content"></div>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div id="screen-results" class="screen">
+    <div class="page-title"><span>📋</span> Results</div>
+    <div id="results-content"></div>
+  </div>
+
+</main>
+
+<!-- EDIT PLAYER MODAL -->
+<div id="edit-modal-overlay" class="modal-overlay" style="display:none" onclick="closeEditModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeEditModal()">✕</button>
+    <div class="modal-title">✏️ Edit Player</div>
+    <input type="hidden" id="edit-pid">
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="lbl">Player Name</label>
+      <input type="text" id="edit-name" placeholder="Player name">
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <div class="form-group">
+        <label class="lbl">Role</label>
+        <select id="edit-role">
+          <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicket-Keeper</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="lbl">Base Price (₹)</label>
+        <input type="number" id="edit-base" placeholder="10000" min="0">
+      </div>
+    </div>
+    <div style="margin-bottom:6px">
+      <label class="lbl" style="display:block;margin-bottom:8px">Auction Status</label>
+      <div class="edit-status-row">
+        <button class="status-chip" id="chip-available" onclick="selectStatus('available')">Available</button>
+        <button class="status-chip" id="chip-sold" onclick="selectStatus('sold')">Sold</button>
+        <button class="status-chip" id="chip-unsold" onclick="selectStatus('unsold')">Unsold</button>
+      </div>
+    </div>
+    <div id="edit-sold-fields" style="display:none;margin-top:14px;padding:14px;background:var(--cream);border-radius:10px;border:1px solid var(--border)">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="lbl">Sold To Team</label>
+          <select id="edit-sold-to"></select>
+        </div>
+        <div class="form-group">
+          <label class="lbl">Sold Price (₹)</label>
+          <input type="number" id="edit-sold-price" placeholder="0" min="0">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePlayerEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== STATE ===== */
+let state = {
+  players: [], teams: [],
+  auction: { active:false, currentPlayer:null, currentBid:0, currentBidder:null, log:[], queue:[], increment:10000 },
+  matches: [],
+  activity: []
+};
+let pidC=1, tidC=1, midC=1;
+
+/* ===== UTILS ===== */
+const $ = id => document.getElementById(id);
+const fmt = v => '₹' + Number(v).toLocaleString('en-IN');
+const now = () => new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const roleBadge = r => {
+  const map={Batsman:'badge-blue',Bowler:'badge-red','All-Rounder':'badge-green','Wicket-Keeper':'badge-amber'};
+  return `<span class="badge ${map[r]||'badge-gray'}">${r}</span>`;
+};
+const statusBadge = p => {
+  if(p.status==='sold') return `<span class="badge badge-green">Sold</span>`;
+  if(p.status==='unsold') return `<span class="badge badge-red">Unsold</span>`;
+  return `<span class="badge badge-amber">Available</span>`;
+};
+const teamName = id => { const t=state.teams.find(x=>x.id===id); return t?t.name:'—'; };
+const teamColor = id => { const t=state.teams.find(x=>x.id===id); return t?t.color:'#888'; };
+const log = msg => { state.activity.unshift({t:now(),msg}); if(state.activity.length>30) state.activity.pop(); };
+
+/* ===== NAVIGATION ===== */
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  $('screen-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='dashboard') renderDashboard();
+  if(name==='players') renderPlayers();
+  if(name==='teams') renderTeams();
+  if(name==='auction') renderAuction();
+  if(name==='scoring') renderScoring();
+  if(name==='results') renderResults();
+}
+
+function updateBadges() {
+  $('nb-players').textContent = state.players.length;
+  $('nb-teams').textContent = state.teams.length;
+  $('stat-players').textContent = state.players.length;
+  $('stat-teams').textContent = state.teams.length;
+  $('stat-sold').textContent = state.players.filter(p=>p.status==='sold').length;
+  $('stat-matches').textContent = state.matches.filter(m=>m.status==='completed').length;
+}
+
+/* ===== PLAYERS ===== */
+function addPlayer() {
+  const name=$('p-name').value.trim();
+  if(!name) return;
+  const p={id:pidC++,name,role:$('p-role').value,base:parseInt($('p-base').value)||10000,status:'available',soldTo:null,soldPrice:0};
+  state.players.push(p);
+  $('p-name').value=''; $('p-base').value='';
+  log(`Player added: ${name}`);
+  renderPlayers(); updateBadges();
+}
+
+function bulkImport() {
+  const lines = $('bulk-import').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  lines.forEach(name => {
+    if(name) state.players.push({id:pidC++,name,role:'Batsman',base:10000,status:'available',soldTo:null,soldPrice:0});
+  });
+  $('bulk-import').value='';
+  log(`Bulk imported ${lines.length} players`);
+  renderPlayers(); updateBadges();
+}
+
+function removePlayer(id) {
+  state.players=state.players.filter(p=>p.id!==id);
+  renderPlayers(); updateBadges();
+}
+
+function renderPlayers() {
+  const roleF=$('filter-role')?.value||'';
+  const statusF=$('filter-status')?.value||'';
+  let list=state.players.filter(p=>(!roleF||p.role===roleF)&&(!statusF||p.status===statusF));
+  $('pool-count').textContent=state.players.length;
+  const el=$('players-list');
+  if(!list.length){el.innerHTML='<div class="empty">No players match filter</div>';return;}
+  el.innerHTML=list.map(p=>`
+    <div class="player-item">
+      <div>
+        <div class="player-name">${p.name}</div>
+        <div class="player-detail">${roleBadge(p.role)} ${statusBadge(p)} ${p.status==='sold'?`<span style="color:var(--text3)">→ ${teamName(p.soldTo)} @ ${fmt(p.soldPrice)}</span>`:''}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span style="font-size:12px;color:var(--text3)">${fmt(p.base)}</span>
+        <button class="btn btn-amber btn-sm" onclick="openEditModal(${p.id})">✏ Edit</button>
+        ${p.status==='available'?`<button class="btn btn-danger btn-sm" onclick="removePlayer(${p.id})">Remove</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+/* ===== TEAMS ===== */
+function addTeam() {
+  const name=$('t-name').value.trim();
+  if(!name) return;
+  const budget=parseInt($('t-budget').value)||500000;
+  state.teams.push({id:tidC++,name,budget,color:$('t-color').value,remaining:budget,players:[]});
+  $('t-name').value=''; $('t-budget').value='';
+  log(`Team registered: ${name}`);
+  renderTeams(); updateBadges();
+}
+
+function removeTeam(id) {
+  if(!confirm('Remove this team?')) return;
+  state.teams=state.teams.filter(t=>t.id!==id);
+  renderTeams(); updateBadges();
+}
+
+function renderTeams() {
+  const el=$('teams-list');
+  if(!state.teams.length){el.innerHTML='<div class="empty">No teams registered</div>';return;}
+  el.innerHTML=state.teams.map(t=>`
+    <div class="team-budget-row">
+      <span class="dot" style="background:${t.color}"></span>
+      <span style="font-weight:500;font-size:14px;flex:1">${t.name}</span>
+      <span style="font-size:12px;color:var(--text3)">${fmt(t.remaining)}</span>
+      <button class="btn btn-danger btn-sm" onclick="removeTeam(${t.id})">✕</button>
+    </div>`).join('');
+
+  // Squads
+  const squads=$('team-squads');
+  squads.innerHTML=state.teams.map(t=>{
+    const members=state.players.filter(p=>p.soldTo===t.id);
+    return `<div class="card">
+      <div class="card-title" style="display:flex;align-items:center;gap:8px">
+        <span class="dot" style="background:${t.color}"></span>${t.name}
+        <span style="margin-left:auto;font-size:13px;color:var(--text3);font-family:'DM Sans'">${members.length} players · ${fmt(t.budget-t.remaining)} spent</span>
+      </div>
+      ${members.length?`<div class="table-wrap"><table><thead><tr><th>Player</th><th>Role</th><th>Price</th></tr></thead><tbody>
+        ${members.map(p=>`<tr><td>${p.name}</td><td>${roleBadge(p.role)}</td><td>${fmt(p.soldPrice)}</td></tr>`).join('')}
+      </tbody></table></div>`:'<div class="empty" style="padding:12px 0">No players yet</div>'}
+    </div>`;
+  }).join('');
+}
+
+/* ===== AUCTION ===== */
+function renderAuction() {
+  const el=$('auction-content'); const a=state.auction;
+  if(state.teams.length<2){el.innerHTML='<div class="alert alert-amber">Register at least 2 teams before starting the auction.</div>';return;}
+  if(!state.players.length){el.innerHTML='<div class="alert alert-amber">Add players to the pool first.</div>';return;}
+
+  if(!a.active && !a.currentPlayer && !a.log.length) {
+    renderAuctionSetup(el); return;
+  }
+  if(!a.active && !a.currentPlayer && a.log.length) {
+    el.innerHTML=`<div class="alert alert-green">✓ Auction complete! Check the Results tab.</div>
+    <button class="btn btn-ghost" onclick="resetAuction()">↩ New Auction Round</button>`; return;
+  }
+  if(a.active && a.currentPlayer) { renderLiveAuction(el); return; }
+  renderAuctionSetup(el);
+}
+
+function renderAuctionSetup(el) {
+  const a=state.auction;
+  const avail=state.players.filter(p=>p.status==='available');
+  el.innerHTML=`
+    <div class="alert alert-green">${avail.length} players available · ${state.teams.length} teams · Total budget ${fmt(state.teams.reduce((s,t)=>s+t.budget,0))}</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Auction Queue (${a.queue.length})</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="queueAll()">Queue All Available</button>
+          <button class="btn btn-amber btn-sm" onclick="shuffleQueue()">🔀 Shuffle</button>
+          <button class="btn btn-danger btn-sm" onclick="clearQueue()">Clear</button>
+        </div>
+        <div id="queue-list">${renderQueueItems()}</div>
+        ${a.queue.length?`<div class="sep"></div><button class="btn btn-gold btn-lg" onclick="startAuction()">🔨 Start Auction →</button>`:''}
+      </div>
+      <div class="card">
+        <div class="card-title">Available Players</div>
+        ${avail.map(p=>`<div class="player-item">
+          <div><div class="player-name">${p.name}</div><div class="player-detail">${roleBadge(p.role)} · ${fmt(p.base)}</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="addToQueue(${p.id})">+ Queue</button>
+        </div>`).join('') || '<div class="empty">All players queued</div>'}
+      </div>
+    </div>`;
+}
+
+function renderQueueItems() {
+  const a=state.auction;
+  if(!a.queue.length) return '<div class="empty">Queue is empty</div>';
+  return a.queue.map((pid,i)=>{
+    const p=state.players.find(x=>x.id===pid);
+    return `<div class="queue-item">
+      <span class="queue-num">${i+1}</span>
+      <div style="flex:1"><div style="font-weight:500;font-size:14px">${p.name}</div><div style="font-size:12px;color:var(--text3)">${p.role} · ${fmt(p.base)}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="removeFromQueue(${pid})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function queueAll() {
+  state.auction.queue=state.players.filter(p=>p.status==='available').map(p=>p.id);
+  renderAuction();
+}
+function clearQueue() { state.auction.queue=[]; renderAuction(); }
+function shuffleQueue() {
+  const q=state.auction.queue;
+  for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}
+  renderAuction();
+}
+function addToQueue(pid) {
+  if(!state.auction.queue.includes(pid)) state.auction.queue.push(pid);
+  renderAuction();
+}
+function removeFromQueue(pid) { state.auction.queue=state.auction.queue.filter(x=>x!==pid); renderAuction(); }
+
+function startAuction() {
+  if(!state.auction.queue.length) return;
+  state.auction.active=true;
+  nextPlayer();
+}
+
+function nextPlayer() {
+  const a=state.auction;
+  if(!a.queue.length){a.active=false;a.currentPlayer=null;renderAuction();return;}
+  const pid=a.queue.shift();
+  const p=state.players.find(x=>x.id===pid);
+  a.currentPlayer=p; a.currentBid=p.base; a.currentBidder=null;
+  renderAuction();
+}
+
+function renderLiveAuction(el) {
+  const a=state.auction; const p=a.currentPlayer;
+  const leader=state.teams.find(t=>t.id===a.currentBidder);
+  el.innerHTML=`
+    <div class="auction-hero">
+      <div class="auction-sub">Now on the block — ${a.queue.length} remaining in queue</div>
+      <div class="auction-player-name">${p.name}</div>
+      <div class="auction-player-meta">${p.role} · Base price ${fmt(p.base)}</div>
+      <div class="auction-bid-row">
+        <div class="bid-block">
+          <div class="bid-meta">Current Bid</div>
+          <div class="bid-value pulsing">${fmt(a.currentBid)}</div>
+        </div>
+        <div class="bid-block">
+          <div class="bid-meta">Base</div>
+          <div class="bid-value base">${fmt(p.base)}</div>
+        </div>
+        ${leader?`<div class="bid-leader"><span class="dot" style="background:${leader.color}"></span> Leading: <strong>${leader.name}</strong></div>`:'<div class="bid-leader" style="opacity:0.6">No bids yet — open the floor!</div>'}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bid for Team — Click to Place Bid</div>
+      <div class="bidder-grid">
+        ${state.teams.map(t=>{
+          const canBid=t.remaining>=a.currentBid+(a.currentBidder===t.id?a.increment:0);
+          return `<div class="bidder-card ${a.currentBidder===t.id?'winning':''} ${!canBid?'no-budget':''}" onclick="placeBid(${t.id})">
+            <div class="bidder-team"><span class="dot" style="background:${t.color};margin-right:4px"></span>${t.name}</div>
+            <div class="bidder-budget">${fmt(t.remaining)} left</div>
+            <div class="bidder-count">${state.players.filter(x=>x.soldTo===t.id).length} players</div>
+            ${a.currentBidder===t.id?'<div style="font-size:11px;color:var(--amber);margin-top:3px;font-weight:500">🏅 Leading</div>':''}
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="inc-row">
+        <span style="font-size:12px;color:var(--text3);letter-spacing:0.04em;text-transform:uppercase">Increment:</span>
+        ${[5000,10000,25000,50000,100000,200000].map(v=>`<button class="inc-btn ${a.increment===v?'active':''}" onclick="setInc(${v})">${fmt(v)}</button>`).join('')}
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        ${a.currentBidder?`<button class="btn btn-gold btn-lg" onclick="soldPlayer()">✓ SOLD to ${leader?.name}</button>`:''}
+        <button class="btn btn-danger" onclick="markUnsold()">Mark Unsold</button>
+        <button class="btn btn-ghost" onclick="skipPlayer()">↩ Skip to Queue End</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bid Log</div>
+      <div class="auction-log">
+        ${a.log.slice().reverse().map(l=>`<div class="log-entry ${l.startsWith('✓')?'log-sold':l.startsWith('✗')?'log-unsold':''}">${l}</div>`).join('')||'<div style="padding:8px;opacity:0.5">No bids yet</div>'}
+      </div>
+    </div>`;
+}
+
+function setInc(v){ state.auction.increment=v; renderAuction(); }
+
+function placeBid(teamId) {
+  const a=state.auction; const team=state.teams.find(t=>t.id===teamId);
+  const newBid = a.currentBidder===teamId ? a.currentBid+a.increment : (a.currentBidder?a.currentBid+a.increment:a.currentBid);
+  if(newBid>team.remaining){a.log.push(`⚠ [${now()}] ${team.name} — insufficient budget for ${fmt(newBid)}`);renderAuction();return;}
+  a.currentBid=newBid; a.currentBidder=teamId;
+  a.log.push(`[${now()}] ${team.name} bid ${fmt(newBid)} for ${a.currentPlayer.name}`);
+  renderAuction();
+}
+
+function soldPlayer() {
+  const a=state.auction; const p=a.currentPlayer; const team=state.teams.find(t=>t.id===a.currentBidder);
+  p.status='sold'; p.soldTo=team.id; p.soldPrice=a.currentBid;
+  team.players.push(p.id); team.remaining-=a.currentBid;
+  a.log.push(`✓ [${now()}] SOLD: ${p.name} → ${team.name} for ${fmt(a.currentBid)}`);
+  log(`${p.name} sold to ${team.name} for ${fmt(a.currentBid)}`);
+  a.currentPlayer=null; a.currentBidder=null;
+  updateBadges(); nextPlayer();
+}
+
+function markUnsold() {
+  const a=state.auction; const p=a.currentPlayer;
+  p.status='unsold';
+  a.log.push(`✗ [${now()}] UNSOLD: ${p.name}`);
+  log(`${p.name} went unsold`);
+  a.currentPlayer=null; a.currentBidder=null;
+  updateBadges(); nextPlayer();
+}
+
+function skipPlayer() {
+  const a=state.auction;
+  a.queue.push(a.currentPlayer.id);
+  a.log.push(`↩ [${now()}] Skipped: ${a.currentPlayer.name}`);
+  a.currentPlayer=null; a.currentBidder=null;
+  nextPlayer();
+}
+
+function resetAuction() {
+  state.auction={active:false,currentPlayer:null,currentBid:0,currentBidder:null,log:[],queue:[],increment:10000};
+  state.players.filter(p=>p.status!=='sold').forEach(p=>p.status='available');
+  renderAuction();
+}
+
+/* ===== LIVE SCORING ===== */
+function renderScoring() {
+  const el=$('scoring-content');
+  // Lineup screen (player selection before going live)
+  const lineup=state.matches.find(m=>m.status==='lineup'||m.status==='lineup2');
+  if(lineup){renderLineupScreen(el,lineup);return;}
+  // Active live match
+  const active=state.matches.find(m=>m.status==='live');
+  if(active){renderActiveMatch(el,active);return;}
+
+  let html='';
+  if(state.teams.length<2){
+    html+=`<div class="alert alert-amber">Register at least 2 teams to set up a match.</div>`;
+  } else {
+    html+=`<div class="card">
+      <div class="card-title">Start New Match</div>
+      <div class="match-setup-grid">
+        <div class="form-group"><label class="lbl">Team 1 (Batting first)</label>
+          <select id="m-t1">${state.teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="lbl">Team 2 (Fielding first)</label>
+          <select id="m-t2">${state.teams.map((t,i)=>`<option value="${t.id}" ${i===1?'selected':''}>${t.name}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="lbl">Total Overs</label>
+          <select id="m-overs"><option>5</option><option>10</option><option selected>20</option><option>50</option></select></div>
+        <div class="form-group"><label class="lbl">Match Name</label>
+          <input type="text" id="m-name" placeholder="e.g. Semi Final — Match 3"></div>
+      </div>
+      <button class="btn btn-primary" onclick="startMatch()" style="margin-top:8px">▶ Next: Select Players</button>
+    </div>`;
+  }
+  const completed=state.matches.filter(m=>m.status==='completed');
+  if(completed.length){
+    html+=`<div class="card"><div class="card-title">Completed Matches</div>`;
+    html+=completed.map(m=>matchResultCard(m)).join('');
+    html+=`</div>`;
+  } else {
+    html+=`<div class="empty">No matches recorded yet</div>`;
+  }
+  el.innerHTML=html;
+}
+
+function startMatch() {
+  const t1id=parseInt($('m-t1').value);
+  const t2id=parseInt($('m-t2').value);
+  if(t1id===t2id){alert('Choose two different teams!');return;}
+  const overs=parseInt($('m-overs').value);
+  const name=$('m-name').value.trim()||`Match ${midC}`;
+  const t1=state.teams.find(t=>t.id===t1id);
+  const t2=state.teams.find(t=>t.id===t2id);
+  const t1players=state.players.filter(p=>p.soldTo===t1id).map(p=>({id:p.id,name:p.name,role:p.role}));
+  const t2players=state.players.filter(p=>p.soldTo===t2id).map(p=>({id:p.id,name:p.name,role:p.role}));
+  const match={
+    id:midC++, name, status:'lineup', overs,
+    innings:[
+      {teamId:t1id,teamName:t1.name,teamColor:t1.color,runs:0,wickets:0,balls:0,extras:0,overHistory:[],thisOver:[],batting:true},
+      {teamId:t2id,teamName:t2.name,teamColor:t2.color,runs:0,wickets:0,balls:0,extras:0,overHistory:[],thisOver:[],batting:false}
+    ],
+    currentInnings:0,
+    t1players, t2players,
+    batters:[{name:'',runs:0,balls:0,fours:0,sixes:0,striker:true},{name:'',runs:0,balls:0,fours:0,sixes:0,striker:false}],
+    bowler:{name:'',overs:0,runs:0,wickets:0,balls:0},
+    allBowlers:[]
+  };
+  state.matches.push(match);
+  log(`Match created: ${name}`);
+  renderScoring();
+}
+
+/* Render the lineup / player selection screen */
+function renderLineupScreen(el, m) {
+  const isSecond = m.status==='lineup2';
+  const inn0=m.innings[m.currentInnings]; // batting team
+  const inn1=m.innings[1-m.currentInnings]; // fielding team
+  const battingPlayers = isSecond ? m.t2players : m.t1players;
+  const fieldingPlayers = isSecond ? m.t1players : m.t2players;
+
+  const makeOptions = (players, filterFn, emptyMsg) => {
+    const filtered = players.filter(filterFn);
+    if(!filtered.length) return `<option value="">— ${emptyMsg} —</option>` + players.map(p=>`<option value="${p.name}">${p.name} (${p.role})</option>`).join('');
+    return `<option value="">Select player...</option>` + filtered.map(p=>`<option value="${p.name}">${p.name}</option>`).join('')
+      + (players.filter(p=>!filterFn(p)).length ? `<optgroup label="Other players">${players.filter(p=>!filterFn(p)).map(p=>`<option value="${p.name}">${p.name} (${p.role})</option>`).join('')}</optgroup>` : '');
+  };
+
+  const batOptions = (players) => makeOptions(players, p=>p.role==='Batsman'||p.role==='All-Rounder'||p.role==='Wicket-Keeper', 'No batsmen — showing all');
+  const bowlOptions = (players) => makeOptions(players, p=>p.role==='Bowler'||p.role==='All-Rounder', 'No bowlers — showing all');
+  const anyOptions = (players) => `<option value="">Select player...</option>` + players.map(p=>`<option value="${p.name}">${p.name} (${p.role})</option>`).join('');
+
+  const hasBatters = battingPlayers.length > 0;
+  const hasBowlers = fieldingPlayers.length > 0;
+
+  el.innerHTML=`
+    <div class="alert alert-green">Setting up <strong>${m.name}</strong> — Choose your opening players before going live.</div>
+
+    <div class="grid-2">
+      <!-- BATTING TEAM -->
+      <div class="card">
+        <div class="card-title" style="display:flex;align-items:center;gap:8px">
+          <span class="dot" style="background:${inn0.teamColor}"></span>
+          ${inn0.teamName} <span class="badge badge-gold" style="font-size:11px;margin-left:4px">Batting</span>
+        </div>
+
+        <div style="margin-bottom:16px">
+          <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Opening Batters</div>
+          <div class="form-group" style="margin-bottom:10px">
+            <label class="lbl">Striker (on strike)</label>
+            ${hasBatters
+              ? `<select id="lineup-b1">${batOptions(battingPlayers)}</select>`
+              : `<input type="text" id="lineup-b1" placeholder="Enter striker name">`}
+          </div>
+          <div class="form-group">
+            <label class="lbl">Non-Striker</label>
+            ${hasBatters
+              ? `<select id="lineup-b2">${batOptions(battingPlayers)}</select>`
+              : `<input type="text" id="lineup-b2" placeholder="Enter non-striker name">`}
+          </div>
+        </div>
+
+        ${hasBatters ? `
+        <div style="padding:10px 12px;background:var(--cream);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Squad (${battingPlayers.length} players)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            ${battingPlayers.map(p=>`<span class="badge ${p.role==='Batsman'?'badge-blue':p.role==='Bowler'?'badge-red':p.role==='Wicket-Keeper'?'badge-amber':'badge-green'}">${p.name}</span>`).join('')}
+          </div>
+        </div>` : `<div class="alert alert-amber" style="font-size:12px">No players assigned to this team via auction. Type names manually above.</div>`}
+      </div>
+
+      <!-- FIELDING TEAM -->
+      <div class="card">
+        <div class="card-title" style="display:flex;align-items:center;gap:8px">
+          <span class="dot" style="background:${inn1.teamColor}"></span>
+          ${inn1.teamName} <span class="badge badge-gray" style="font-size:11px;margin-left:4px">Fielding</span>
+        </div>
+
+        <div style="margin-bottom:16px">
+          <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Opening Bowler</div>
+          <div class="form-group">
+            <label class="lbl">Bowler</label>
+            ${hasBowlers
+              ? `<select id="lineup-bowl">${bowlOptions(fieldingPlayers)}</select>`
+              : `<input type="text" id="lineup-bowl" placeholder="Enter bowler name">`}
+          </div>
+        </div>
+
+        ${hasBowlers ? `
+        <div style="padding:10px 12px;background:var(--cream);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Squad (${fieldingPlayers.length} players)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            ${fieldingPlayers.map(p=>`<span class="badge ${p.role==='Batsman'?'badge-blue':p.role==='Bowler'?'badge-red':p.role==='Wicket-Keeper'?'badge-amber':'badge-green'}">${p.name}</span>`).join('')}
+          </div>
+        </div>` : `<div class="alert alert-amber" style="font-size:12px">No players assigned to this team via auction. Type names manually above.</div>`}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px">
+      <button class="btn btn-gold btn-lg" onclick="goLive(${m.id})">🏏 Go Live →</button>
+      <button class="btn btn-danger" onclick="cancelMatch(${m.id})">Cancel Match</button>
+    </div>`;
+}
+
+function goLive(mid) {
+  const m=state.matches.find(x=>x.id===mid);
+  const b1val = $('lineup-b1').value.trim();
+  const b2val = $('lineup-b2').value.trim();
+  const bowlval = $('lineup-bowl').value.trim();
+  if(!b1val){alert('Please select or enter a striker.');return;}
+  if(!b2val){alert('Please select or enter a non-striker.');return;}
+  if(b1val===b2val){alert('Striker and non-striker must be different players.');return;}
+  if(!bowlval){alert('Please select or enter the opening bowler.');return;}
+  m.batters[0].name=b1val;
+  m.batters[1].name=b2val;
+  m.bowler.name=bowlval;
+  m.status='live';
+  log(`${m.currentInnings===0?'Match started':'2nd innings started'}: ${m.name}`);
+  renderScoring();
+}
+
+function cancelMatch(mid) {
+  if(!confirm('Cancel this match?')) return;
+  state.matches=state.matches.filter(x=>x.id!==mid);
+  renderScoring();
+}
+
+function renderActiveMatch(el, m) {
+  const inn=m.innings[m.currentInnings];
+  const opp=m.innings[1-m.currentInnings];
+  const ballsPerOver=6;
+  const completedOvers=Math.floor(inn.balls/ballsPerOver);
+  const ballsInOver=inn.balls%ballsPerOver;
+  const crr=inn.balls>0?((inn.runs/(inn.balls))*ballsPerOver).toFixed(2):'-';
+  const target=m.currentInnings===1?opp.runs+1:null;
+  const ballsLeft=m.overs*6-inn.balls;
+  const rrr=target&&inn.balls>0?((target-inn.runs)/Math.max(ballsLeft/6,0.1)).toFixed(2):'-';
+
+  // Get the batting & fielding team players for dropdowns
+  const battingTeamId=inn.teamId;
+  const fieldingTeamId=opp.teamId;
+  const battingPlayers = m.currentInnings===0 ? m.t1players : m.t2players;
+  const fieldingPlayers = m.currentInnings===0 ? m.t2players : m.t1players;
+
+  el.innerHTML=`
+    <div class="scoreboard">
+      <div class="match-title"><span class="live-dot"></span>&nbsp; ${m.name} — ${m.currentInnings===0?'1st':'2nd'} Innings · ${m.overs} Overs</div>
+      <div class="innings-grid">
+        <div class="team-score-block">
+          <div class="team-score-name"><span class="dot" style="background:${inn.teamColor}"></span>${inn.teamName} <span class="badge badge-gold" style="font-size:11px">Batting</span></div>
+          <div class="big-score">${inn.runs}<span class="wkt">/${inn.wickets}</span><span class="ovs">(${completedOvers}.${ballsInOver})</span></div>
+        </div>
+        <div class="vs-divider">vs</div>
+        <div class="team-score-block">
+          <div class="team-score-name"><span class="dot" style="background:${opp.teamColor}"></span>${opp.teamName} <span class="badge badge-gray" style="font-size:11px">Fielding</span></div>
+          ${m.currentInnings===1?`<div class="big-score">${opp.runs}<span class="wkt">/${opp.wickets}</span></div>`:'<div style="font-size:18px;color:rgba(255,255,255,0.3);margin-top:8px">Yet to bat</div>'}
+        </div>
+      </div>
+      <div class="crr-row">
+        <div class="crr-item"><div class="crr-val">${crr}</div><div class="crr-lbl">Run Rate</div></div>
+        ${target?`<div class="crr-item"><div class="crr-val">${target-inn.runs}</div><div class="crr-lbl">Need</div></div>`:''}
+        ${rrr!=='-'?`<div class="crr-item"><div class="crr-val">${rrr}</div><div class="crr-lbl">Req. Rate</div></div>`:''}
+        <div class="crr-item"><div class="crr-val">${Math.max(0,ballsLeft)}</div><div class="crr-lbl">Balls Left</div></div>
+        <div class="crr-item"><div class="crr-val">${inn.extras}</div><div class="crr-lbl">Extras</div></div>
+      </div>
+    </div>
+
+    <div class="this-over">
+      <span class="this-over-lbl">This Over:</span>
+      ${inn.thisOver.map(b=>`<span class="ball-dot ${b==='4'?'b4':b==='6'?'b6':b==='W'?'bW':(b==='Wd'||b==='NB')?'bX':''}">${b}</span>`).join('')}
+      ${inn.thisOver.length===0?'<span style="color:var(--text3);font-size:12px">No balls yet this over</span>':''}
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">Batting — ${inn.teamName}</div>
+          <table class="batters-table">
+            <tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
+            ${m.batters.map((b,i)=>`<tr class="${b.striker?'on-strike':''}">
+              <td>${b.name||'—'}</td>
+              <td>${b.runs}</td><td>${b.balls}</td><td>${b.fours}</td><td>${b.sixes}</td>
+              <td>${b.balls>0?((b.runs/b.balls)*100).toFixed(0):'-'}</td>
+            </tr>`).join('')}
+          </table>
+          <div style="margin-top:8px;font-size:12px;color:var(--text3)">* = on strike · <button class="btn btn-ghost btn-sm" onclick="rotateStrike(${m.id})">⇄ Rotate Strike</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Bowling — ${opp.teamName}</div>
+          <table class="batters-table">
+            <tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>
+            ${m.allBowlers.concat(m.allBowlers.find(b=>b.current)?[]:[m.bowler]).filter((b,i,arr)=>arr.findIndex(x=>x.name===b.name)===i).map(b=>`<tr ${b.name===m.bowler.name?'style="font-weight:500;background:#F4FBF7"':''}>
+              <td>${b.name}${b.name===m.bowler.name?' ●':''}</td>
+              <td>${b.overs}.${b.balls%6}</td>
+              <td>${b.runs}</td><td>${b.wickets}</td>
+              <td>${b.balls>0?((b.runs/b.balls)*6).toFixed(2):'-'}</td>
+            </tr>`).join('')}
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Score a Ball</div>
+          <p style="font-size:12px;color:var(--text3);margin-bottom:10px">Click to score. Strike rotates on 1, 3, 5 runs.</p>
+          <div class="run-btns">
+            <button class="run-btn" onclick="scoreBall(${m.id},'0')">0</button>
+            <button class="run-btn" onclick="scoreBall(${m.id},'1')">1</button>
+            <button class="run-btn" onclick="scoreBall(${m.id},'2')">2</button>
+            <button class="run-btn" onclick="scoreBall(${m.id},'3')">3</button>
+            <button class="run-btn four" onclick="scoreBall(${m.id},'4')">4</button>
+            <button class="run-btn six" onclick="scoreBall(${m.id},'6')">6</button>
+            <button class="run-btn wicket" onclick="scoreBall(${m.id},'W')">W</button>
+            <button class="run-btn wide" onclick="scoreBall(${m.id},'Wd')">Wd</button>
+            <button class="run-btn nb" onclick="scoreBall(${m.id},'NB')">NB</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="undoBall(${m.id})">↩ Undo Last</button>
+          </div>
+        </div>
+
+        <!-- NEW BATTER PICKER (shown after wicket) -->
+        ${m._needNewBatter ? `
+        <div class="card" style="border:2px solid var(--amber);background:var(--amber-l)">
+          <div class="card-title" style="color:var(--amber)">🏏 Wicket! Select Next Batter</div>
+          ${battingPlayers.length>0
+            ? `<select id="new-batter-select" style="margin-bottom:10px">
+                <option value="">Select incoming batter...</option>
+                ${battingPlayers.filter(p=>p.name!==m.batters[0].name&&p.name!==m.batters[1].name)
+                  .map(p=>`<option value="${p.name}">${p.name} (${p.role})</option>`).join('')}
+                <optgroup label="All players">
+                  ${battingPlayers.map(p=>`<option value="${p.name}">${p.name} (${p.role})</option>`).join('')}
+                </optgroup>
+              </select>`
+            : `<input type="text" id="new-batter-select" placeholder="Enter new batter name" style="margin-bottom:10px">`}
+          <button class="btn btn-primary" onclick="confirmNewBatter(${m.id})">Confirm Batter</button>
+        </div>` : ''}
+
+        <!-- NEW BOWLER PICKER (shown at start of each over) -->
+        ${m._needNewBowler ? `
+        <div class="card" style="border:2px solid var(--blue);background:var(--blue-l)">
+          <div class="card-title" style="color:var(--blue)">🎳 New Over — Select Bowler</div>
+          ${fieldingPlayers.length>0
+            ? `<select id="new-bowler-select" style="margin-bottom:10px">
+                <option value="">Select bowler...</option>
+                ${fieldingPlayers.filter(p=>p.role==='Bowler'||p.role==='All-Rounder').map(p=>`<option value="${p.name}">${p.name}</option>`).join('')}
+                <optgroup label="All players">
+                  ${fieldingPlayers.map(p=>`<option value="${p.name}">${p.name} (${p.role})</option>`).join('')}
+                </optgroup>
+              </select>`
+            : `<input type="text" id="new-bowler-select" placeholder="Enter new bowler name" style="margin-bottom:10px">`}
+          <button class="btn btn-primary" onclick="confirmNewBowler(${m.id})">Confirm Bowler</button>
+        </div>` : ''}
+
+        <div class="card">
+          <div class="card-title">Over History</div>
+          <div style="max-height:200px;overflow-y:auto">
+            ${inn.overHistory.length?inn.overHistory.slice().reverse().map((ov,ri)=>`
+              <div class="over-row">
+                <span class="over-num">Ov ${inn.overHistory.length-ri}</span>
+                <div style="display:flex;gap:4px;flex-wrap:wrap">${ov.balls.map(b=>`<span class="ball-dot ${b==='4'?'b4':b==='6'?'b6':b==='W'?'bW':(b==='Wd'||b==='NB')?'bX':''}">${b}</span>`).join('')}</div>
+                <span style="margin-left:auto;font-size:12px;color:var(--text3)">${ov.runs}r ${ov.bowler?'· '+ov.bowler:''}</span>
+              </div>`).join(''):`<div class="empty" style="padding:10px 0">No completed overs</div>`}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+      ${m.currentInnings===0?`<button class="btn btn-amber" onclick="endInnings(${m.id})">End Innings → Start 2nd</button>`:''}
+      <button class="btn btn-danger" onclick="endMatch(${m.id})">End Match</button>
+    </div>`;
+}
+
+function confirmNewBatter(mid) {
+  const m=state.matches.find(x=>x.id===mid);
+  const el=document.getElementById('new-batter-select');
+  const name=el ? el.value.trim() : '';
+  if(!name){alert('Please select a batter.');return;}
+  // Replace the dismissed batter (the one with _justDismissed flag)
+  const dismissed=m.batters.find(b=>b._justDismissed);
+  if(dismissed){dismissed.name=name;dismissed.runs=0;dismissed.balls=0;dismissed.fours=0;dismissed.sixes=0;dismissed._justDismissed=false;}
+  m._needNewBatter=false;
+  renderScoring();
+}
+
+function confirmNewBowler(mid) {
+  const m=state.matches.find(x=>x.id===mid);
+  const el=document.getElementById('new-bowler-select');
+  const name=el ? el.value.trim() : '';
+  if(!name){alert('Please select a bowler.');return;}
+  // Save completed bowler to allBowlers list
+  const existing=m.allBowlers.find(b=>b.name===m.bowler.name);
+  if(!existing) m.allBowlers.push({...m.bowler});
+  m.bowler={name,overs:0,runs:0,wickets:0,balls:0};
+  m._needNewBowler=false;
+  renderScoring();
+}
+
+function scoreBall(mid, val) {
+  const m=state.matches.find(x=>x.id===mid);
+  // Block scoring if waiting for new batter or bowler
+  if(m._needNewBatter||m._needNewBowler) return;
+  const inn=m.innings[m.currentInnings];
+  const striker=m.batters.find(b=>b.striker);
+  const isWide=val==='Wd', isNB=val==='NB', isWicket=val==='W';
+  const runs=isWide||isNB?1:(isWicket?0:parseInt(val));
+  const legalBall=!isWide&&!isNB;
+
+  inn.runs+=runs;
+  if(isWide||isNB) inn.extras++;
+  inn.thisOver.push(val);
+
+  if(!isWide&&!isNB&&!isWicket) { striker.runs+=runs; striker.balls++; if(runs===4)striker.fours++; if(runs===6)striker.sixes++; }
+
+  m.bowler.runs+=runs;
+  if(isWicket) m.bowler.wickets++;
+  if(legalBall) { m.bowler.balls++; inn.balls++; }
+
+  if(isWicket) {
+    inn.wickets++;
+    striker._justDismissed=true;
+    striker.striker=false;
+    // non-striker takes strike
+    const nonStriker=m.batters.find(b=>!b.striker&&!b._justDismissed);
+    if(nonStriker) nonStriker.striker=true;
+    if(inn.wickets<10) m._needNewBatter=true;
+  }
+
+  // Rotate strike on odd runs (legal delivery, no wicket)
+  if(legalBall && !isWicket && (runs%2===1)) {
+    m.batters[0].striker=!m.batters[0].striker;
+    m.batters[1].striker=!m.batters[1].striker;
+  }
+
+  // End of over
+  if(legalBall && inn.balls%6===0 && inn.balls>0) {
+    inn.overHistory.push({balls:[...inn.thisOver],runs:inn.thisOver.reduce((s,b)=>s+(b==='W'?0:b==='Wd'||b==='NB'?1:parseInt(b)||0),0),bowler:m.bowler.name});
+    inn.thisOver=[];
+    // Save bowler stats into allBowlers
+    const existing=m.allBowlers.find(b=>b.name===m.bowler.name);
+    if(existing){existing.overs++;existing.balls=m.bowler.balls;existing.runs=m.bowler.runs;existing.wickets=m.bowler.wickets;}
+    else m.allBowlers.push({...m.bowler,overs:m.bowler.overs+1});
+    // Rotate strike at end of over
+    m.batters[0].striker=!m.batters[0].striker;
+    m.batters[1].striker=!m.batters[1].striker;
+    if(inn.balls<m.overs*6 && inn.wickets<10) m._needNewBowler=true;
+  }
+
+  // Check win condition (2nd innings)
+  if(m.currentInnings===1) {
+    const target=m.innings[0].runs+1;
+    if(inn.runs>=target) { endMatch(mid,`${inn.teamName} won by ${10-inn.wickets} wickets!`); return; }
+  }
+  // All out or overs complete
+  if(inn.wickets>=10 || inn.balls>=m.overs*6) {
+    m._needNewBatter=false; m._needNewBowler=false;
+    if(m.currentInnings===0){endInnings(mid);}else{endMatch(mid);}
+    return;
+  }
+  renderScoring();
+}
+
+function undoBall(mid) {
+  const m=state.matches.find(x=>x.id===mid);
+  const inn=m.innings[m.currentInnings];
+  if(!inn.thisOver.length) return;
+  const b=inn.thisOver.pop();
+  const runs=b==='Wd'||b==='NB'?1:(b==='W'?0:parseInt(b)||0);
+  inn.runs-=runs;
+  if(b!=='Wd'&&b!=='NB') { inn.balls--; m.bowler.balls--; }
+  if(b==='W') { inn.wickets--; m._needNewBatter=false; }
+  if(b==='Wd'||b==='NB') inn.extras--;
+  m.bowler.runs-=runs;
+  renderScoring();
+}
+
+function rotateStrike(mid) {
+  const m=state.matches.find(x=>x.id===mid);
+  m.batters[0].striker=!m.batters[0].striker;
+  m.batters[1].striker=!m.batters[1].striker;
+  renderScoring();
+}
+
+function endInnings(mid) {
+  const m=state.matches.find(x=>x.id===mid);
+  m._needNewBatter=false; m._needNewBowler=false;
+  m.currentInnings=1;
+  m.innings[1].batting=true;
+  m.innings[0].batting=false;
+  // Swap teams for 2nd innings: team2 bats, team1 fields
+  const battingPlayers = m.t2players;
+  const fieldingPlayers = m.t1players;
+  m.batters=[{name:'',runs:0,balls:0,fours:0,sixes:0,striker:true},{name:'',runs:0,balls:0,fours:0,sixes:0,striker:false}];
+  m.bowler={name:'',overs:0,runs:0,wickets:0,balls:0};
+  m.allBowlers=[];
+  // status already set via m.status='lineup2' in renderScoring detection
+  m.status='lineup2';
+  renderScoring();
+}
+
+function endMatch(mid, result) {
+  const m=state.matches.find(x=>x.id===mid);
+  m.status='completed';
+  m._needNewBatter=false; m._needNewBowler=false;
+  if(!result){
+    const i0=m.innings[0],i1=m.innings[1];
+    if(i0.runs>i1.runs) result=`${i0.teamName} won by ${i0.runs-i1.runs} runs`;
+    else if(i1.runs>i0.runs) result=`${i1.teamName} won by ${10-i1.wickets} wickets`;
+    else result='Match tied!';
+  }
+  m.result=result;
+  log(`Match ended: ${m.name} — ${result}`);
+  updateBadges();
+  renderScoring();
+}
+
+function matchResultCard(m) {
+  const i0=m.innings[0], i1=m.innings[1];
+  return `<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+    <div style="font-weight:500;font-size:15px;margin-bottom:4px">${m.name}</div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:13px">
+      <span><span class="dot" style="background:${i0.teamColor};margin-right:4px"></span>${i0.teamName}: <strong>${i0.runs}/${i0.wickets}</strong></span>
+      <span><span class="dot" style="background:${i1.teamColor};margin-right:4px"></span>${i1.teamName}: <strong>${i1.runs}/${i1.wickets}</strong></span>
+    </div>
+    <div style="margin-top:6px"><span class="badge badge-green">🏆 ${m.result||'Completed'}</span></div>
+  </div>`;
+}
+
+/* ===== DASHBOARD ===== */
+function renderDashboard() {
+  updateBadges();
+  // Budgets
+  const bel=$('dash-budgets');
+  if(!state.teams.length){bel.innerHTML='<div class="empty">No teams yet</div>';}
+  else {
+    bel.innerHTML=state.teams.map(t=>{
+      const pct=Math.round(((t.budget-t.remaining)/t.budget)*100);
+      return `<div class="team-budget-row">
+        <span class="dot" style="background:${t.color}"></span>
+        <span style="font-size:14px;font-weight:500;width:130px;flex-shrink:0">${t.name}</span>
+        <div class="budget-bar-wrap"><div class="budget-bar" style="background:${t.color};width:${pct}%"></div></div>
+        <span style="font-size:12px;color:var(--text3);width:80px;text-align:right">${fmt(t.remaining)}</span>
+      </div>`;
+    }).join('');
+  }
+  // Activity
+  const ael=$('dash-activity');
+  if(!state.activity.length){ael.innerHTML='<div class="empty">No activity yet</div>';}
+  else {
+    ael.innerHTML=state.activity.slice(0,10).map(a=>`
+      <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px">
+        <span style="color:var(--text3);white-space:nowrap">${a.t}</span>
+        <span>${a.msg}</span>
+      </div>`).join('');
+  }
+  // Matches
+  const mel=$('dash-matches');
+  const completed=state.matches.filter(m=>m.status==='completed');
+  if(!completed.length){mel.innerHTML='<div class="empty">No completed matches</div>';}
+  else{mel.innerHTML=completed.map(matchResultCard).join('');}
+}
+
+/* ===== RESULTS ===== */
+function renderResults() {
+  const el=$('results-content');
+  let html='';
+  const sold=state.players.filter(p=>p.status==='sold');
+  const unsold=state.players.filter(p=>p.status==='unsold');
+
+  html+=`<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('res-squads',this)">Team Squads</button>
+    <button class="tab-btn" onclick="switchTab('res-auction',this)">Auction Summary</button>
+    <button class="tab-btn" onclick="switchTab('res-matches',this)">Match Results</button>
+  </div>`;
+
+  // Squads
+  html+=`<div id="res-squads" class="tab-content active">`;
+  if(!state.teams.length){html+='<div class="empty">No teams yet</div>';}
+  else {
+    state.teams.forEach(t=>{
+      const members=state.players.filter(p=>p.soldTo===t.id);
+      const spent=t.budget-t.remaining;
+      html+=`<div class="card"><div class="card-title" style="display:flex;align-items:center;gap:8px">
+        <span class="dot" style="background:${t.color}"></span>${t.name}
+        <span style="margin-left:auto;font-size:13px;font-family:'DM Sans';color:var(--text3)">${members.length} players · ${fmt(spent)} spent · ${fmt(t.remaining)} remaining</span>
+      </div>`;
+      if(members.length){
+        html+=`<div class="table-wrap"><table><thead><tr><th>Player</th><th>Role</th><th>Base</th><th>Sold For</th><th>Premium</th></tr></thead><tbody>`;
+        members.forEach(p=>{const prem=p.soldPrice-p.base;html+=`<tr><td style="font-weight:500">${p.name}</td><td>${roleBadge(p.role)}</td><td>${fmt(p.base)}</td><td style="color:var(--green);font-weight:500">${fmt(p.soldPrice)}</td><td>${prem>0?`<span class="badge badge-amber">+${fmt(prem)}</span>`:'—'}</td></tr>`;});
+        html+=`</tbody></table></div>`;
+      }else{html+=`<div class="empty" style="padding:10px 0">No players acquired</div>`;}
+      html+=`</div>`;
+    });
+  }
+  html+=`</div>`;
+
+  // Auction
+  html+=`<div id="res-auction" class="tab-content">`;
+  if(sold.length){
+    html+=`<div class="card"><div class="card-title">Sold Players (${sold.length})</div><div class="table-wrap"><table><thead><tr><th>Player</th><th>Role</th><th>Team</th><th>Base</th><th>Sold For</th></tr></thead><tbody>`;
+    sold.sort((a,b)=>b.soldPrice-a.soldPrice).forEach(p=>{html+=`<tr><td style="font-weight:500">${p.name}</td><td>${roleBadge(p.role)}</td><td><span class="dot" style="background:${teamColor(p.soldTo)};margin-right:4px"></span>${teamName(p.soldTo)}</td><td>${fmt(p.base)}</td><td style="color:var(--green);font-weight:500">${fmt(p.soldPrice)}</td></tr>`;});
+    html+=`</tbody></table></div></div>`;
+  }
+  if(unsold.length){
+    html+=`<div class="card"><div class="card-title">Unsold Players</div><div class="table-wrap"><table><thead><tr><th>Player</th><th>Role</th><th>Base Price</th></tr></thead><tbody>`;
+    unsold.forEach(p=>{html+=`<tr><td>${p.name}</td><td>${roleBadge(p.role)}</td><td>${fmt(p.base)}</td></tr>`;});
+    html+=`</tbody></table></div></div>`;
+  }
+  if(!sold.length&&!unsold.length) html+=`<div class="empty">Auction hasn't started yet</div>`;
+  html+=`</div>`;
+
+  // Matches
+  html+=`<div id="res-matches" class="tab-content">`;
+  const allM=state.matches;
+  if(!allM.length){html+=`<div class="empty">No matches yet</div>`;}
+  else{html+=allM.map(m=>`<div class="card">${matchResultCard(m)}</div>`).join('');}
+  html+=`</div>`;
+
+  el.innerHTML=html;
+}
+
+function switchTab(id, btn) {
+  btn.closest('.screen').querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.closest('.screen').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ===== EDIT PLAYER MODAL ===== */
+let editSelectedStatus = 'available';
+
+function openEditModal(pid) {
+  const p = state.players.find(x => x.id === pid);
+  if (!p) return;
+  $('edit-pid').value = pid;
+  $('edit-name').value = p.name;
+  $('edit-role').value = p.role;
+  $('edit-base').value = p.base;
+  editSelectedStatus = p.status;
+  // Populate sold-to dropdown
+  const sel = $('edit-sold-to');
+  sel.innerHTML = state.teams.map(t => `<option value="${t.id}" ${p.soldTo===t.id?'selected':''}>${t.name}</option>`).join('');
+  $('edit-sold-price').value = p.soldPrice || '';
+  updateStatusChips();
+  $('edit-modal-overlay').style.display = 'flex';
+  $('edit-name').focus();
+}
+
+function closeEditModal(e) {
+  if (e && e.target !== $('edit-modal-overlay')) return;
+  $('edit-modal-overlay').style.display = 'none';
+}
+
+function selectStatus(s) {
+  editSelectedStatus = s;
+  updateStatusChips();
+}
+
+function updateStatusChips() {
+  ['available','sold','unsold'].forEach(s => {
+    const chip = $('chip-' + s);
+    chip.className = 'status-chip';
+    if (editSelectedStatus === s) chip.classList.add('active-' + s);
+  });
+  $('edit-sold-fields').style.display = editSelectedStatus === 'sold' ? 'block' : 'none';
+}
+
+function savePlayerEdit() {
+  const pid = parseInt($('edit-pid').value);
+  const p = state.players.find(x => x.id === pid);
+  if (!p) return;
+
+  const oldName = p.name;
+  p.name = $('edit-name').value.trim() || p.name;
+  p.role = $('edit-role').value;
+  p.base = parseInt($('edit-base').value) || p.base;
+
+  // Handle status change
+  const prevStatus = p.status;
+  p.status = editSelectedStatus;
+
+  if (editSelectedStatus === 'sold') {
+    const newTeamId = parseInt($('edit-sold-to').value);
+    const newPrice = parseInt($('edit-sold-price').value) || 0;
+    // Revert old team budget if was sold before
+    if (prevStatus === 'sold' && p.soldTo) {
+      const oldTeam = state.teams.find(t => t.id === p.soldTo);
+      if (oldTeam) { oldTeam.remaining += p.soldPrice; oldTeam.players = oldTeam.players.filter(x => x !== pid); }
+    }
+    // Apply to new team
+    const newTeam = state.teams.find(t => t.id === newTeamId);
+    if (newTeam) {
+      newTeam.remaining -= newPrice;
+      if (!newTeam.players.includes(pid)) newTeam.players.push(pid);
+    }
+    p.soldTo = newTeamId;
+    p.soldPrice = newPrice;
+  } else {
+    // If moved away from sold, restore old team budget
+    if (prevStatus === 'sold' && p.soldTo) {
+      const oldTeam = state.teams.find(t => t.id === p.soldTo);
+      if (oldTeam) { oldTeam.remaining += p.soldPrice; oldTeam.players = oldTeam.players.filter(x => x !== pid); }
+    }
+    p.soldTo = null;
+    p.soldPrice = 0;
+  }
+
+  log(`Player edited: ${oldName}${oldName !== p.name ? ' → ' + p.name : ''}`);
+  $('edit-modal-overlay').style.display = 'none';
+  renderPlayers();
+  updateBadges();
+}
+
+/* ===== INIT ===== */
+updateBadges();
+</script>
+</body>
+</html>
